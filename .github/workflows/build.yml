@@ -36,7 +36,29 @@ jobs:
 
       - name: Build plugin (Gradle + Shadow)
         shell: bash
-        run: ./gradlew build --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace --no-daemon 2>&1 | tee gradle-build.log
+
+      # Surface the failure inline (annotations + step summary) so the
+      # cause is visible without downloading the raw job log.
+      - name: Report build errors
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Gradle build log (last 300 lines)"
+            echo '```'
+            tail -n 300 gradle-build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "(^e: |error:|FAILURE:|Could not|What went wrong|Caused by:|Compilation failed|Execution failed)" gradle-build.log \
+            | head -n 40 \
+            | while IFS= read -r line; do
+                esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+                echo "::error::$esc"
+              done
+          true
 
       - name: Upload plugin jar as workflow artifact
         uses: actions/upload-artifact@v4
