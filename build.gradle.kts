@@ -1,3 +1,4 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
@@ -27,6 +28,17 @@ java {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(17)
+}
+
+// Gradle derives the requested TargetJvmVersion from --release (17),
+// which makes variant selection reject JVM-21 libraries such as eco
+// ("only compatible with JVM runtime version 21 or newer") - Maven
+// simply ignored that metadata. Request JVM 21 for resolution; the
+// emitted bytecode stays at 17 via --release above.
+configurations.configureEach {
+    attributes {
+        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+    }
 }
 
 // ---------------------------------------------------------------------------
