@@ -171,3 +171,27 @@ tasks.shadowJar {
 tasks.named("build") {
     dependsOn(tasks.shadowJar)
 }
+
+// TEMPORARY diagnostic (removed once EcoItems/libreforge resolves):
+// lists the resolved eco/libreforge jars and whether they contain
+// com/willfp/libreforge/Holder.
+tasks.register("probeEcoLibs") {
+    doLast {
+        configurations.named("compileClasspath").get().resolve().forEach { f ->
+            if (f.name.contains("libreforge") || f.name.contains("EcoItems") || f.name.startsWith("eco-")) {
+                println("PROBE FILE ${f.name} ${f.absolutePath}")
+                try {
+                    java.util.jar.JarFile(f).use { jar ->
+                        val names = jar.entries().toList().map { it.name }
+                        val holders = names.filter { it.contains("Holder") || it.contains("EcoItem") }
+                        println("PROBE ENTRIES total=${names.size} matches=$holders")
+                        println("PROBE LIBREFORGE-PKG=${names.count { it.startsWith("com/willfp/libreforge/") }} ECO-PKG=${names.count { it.startsWith("com/willfp/eco") }}")
+                    }
+                } catch (e: Exception) {
+                    println("PROBE ERR ${f.name}: ${e.message}")
+                }
+            }
+        }
+        println("PROBE DONE")
+    }
+}

@@ -34,6 +34,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # TEMPORARY diagnostic for eco/libreforge resolution (removed after fix).
+      - name: Probe eco/libreforge artifacts
+        shell: bash
+        run: |
+          ./gradlew probeEcoLibs --no-daemon 2>&1 | tee probe.log || true
+          grep -E "^PROBE" probe.log | while IFS= read -r line; do
+            esc=$(printf '%s' "$line" | sed 's/%/%25/g')
+            echo "::error::$esc"
+          done
+          true
+
       - name: Build plugin (Gradle + Shadow)
         shell: bash
         run: |
