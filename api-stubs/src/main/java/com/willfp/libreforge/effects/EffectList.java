@@ -1,0 +1,9 @@
+package com.willfp.libreforge.effects;
+
+/**
+ * Compile-time stub, see {@link com.willfp.libreforge.Holder}.
+ * Only the type name is needed so javac can read the Holder stub;
+ * no DeluxeBazaar code uses this class.
+ */
+public class EffectList {
+}

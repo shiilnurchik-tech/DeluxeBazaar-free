@@ -1,5 +1,4 @@
 import org.gradle.api.attributes.java.TargetJvmVersion
-import java.util.jar.JarFile
 import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
@@ -40,19 +39,10 @@ configurations.configureEach {
     attributes {
         attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
     }
-    resolutionStrategy {
-        // Pin libreforge to the version EcoItems 5.59.2 was built
-        // against (the old system-scoped jar): newer libreforge
-        // releases moved/removed com.willfp.libreforge.Holder, which
-        // EcoItem implements, and Gradle would otherwise pick the
-        // newest transitive libreforge (via eco) and fail compilation
-        // with "cannot access Holder".
-        force("com.willfp:libreforge:4.73.0")
-    }
 }
 
 // ---------------------------------------------------------------------------
-// RoyaleEconomy compile-time stubs.
+// Compile-time stubs: RoyaleEconomy API + libreforge Holder (see below).
 // RoyaleEconomy has no public Maven artifact ("no maven import, you will
 // have to manually add it" - upstream docs), which is why pom.xml used a
 // system-scoped local jar. To make the build reproducible in CI we compile
@@ -99,10 +89,10 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.willfp:eco:2026.49")
     compileOnly("com.willfp:EcoItems:5.59.2")
-    // EcoItem implements libreforge's Holder, so javac needs libreforge
-    // on the compile classpath even though no DeluxeBazaar source
-    // imports it directly (this was the old system-scoped jar).
-    compileOnly("com.willfp:libreforge:4.73.0")
+    // NOTE: no com.willfp:libreforge dependency - the artifact published
+    // to Auxilor's repo is an empty loader jar with no classes. EcoItem
+    // implements libreforge's Holder, so javac needs that type; a
+    // compile-only stub lives in api-stubs (see Holder.java there).
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.2")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
     compileOnly("net.Indyuce:MMOItems-API:6.10.1-SNAPSHOT")
@@ -171,35 +161,4 @@ tasks.shadowJar {
 // `./gradlew build` produces the shaded plugin jar as well.
 tasks.named("build") {
     dependsOn(tasks.shadowJar)
-}
-
-// TEMPORARY diagnostic (removed once EcoItems/libreforge resolves):
-// lists the resolved eco/libreforge jars and whether they contain
-// com/willfp/libreforge/Holder.
-tasks.register("probeEcoLibs") {
-    doLast {
-        println("PROBE START")
-        val resolved = try {
-            configurations.named("compileClasspath").get().resolve()
-        } catch (e: Exception) {
-            println("PROBE ERR-RESOLVE ${e.message}")
-            emptySet<File>()
-        }
-        resolved.forEach { f ->
-            if (f.name.contains("libreforge") || f.name.contains("EcoItems") || f.name.startsWith("eco-")) {
-                println("PROBE FILE ${f.name} ${f.absolutePath}")
-                try {
-                    JarFile(f).use { jar ->
-                        val names = jar.entries().toList().map { it.name }
-                        val holders = names.filter { it.contains("Holder") || it.contains("EcoItem") }
-                        println("PROBE ENTRIES total=${names.size} matches=$holders")
-                        println("PROBE LIBREFORGE-PKG=${names.count { it.startsWith("com/willfp/libreforge/") }} ECO-PKG=${names.count { it.startsWith("com/willfp/eco") }}")
-                    }
-                } catch (e: Exception) {
-                    println("PROBE ERR ${f.name}: ${e.message}")
-                }
-            }
-        }
-        println("PROBE DONE")
-    }
 }
