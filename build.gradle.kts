@@ -122,6 +122,11 @@ dependencies {
     // Gradle 8.10 test worker fully supports the JUnit Platform 5.11
     // launcher line, while JUnit Platform 6.x needs a newer Gradle.
     // The tests only use stable Jupiter APIs, so sources are unchanged.
+    // Tests exercise Bukkit classes (YamlConfiguration, Material), and
+    // Gradle's test classpath does not inherit main's compileOnly deps
+    // the way Maven's provided scope did - declare Spigot for tests
+    // explicitly (this does not leak into the plugin's runtime/shadow jar).
+    testImplementation("org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:5.11.4")
 }
