@@ -12,10 +12,16 @@ version = "10.6"
 // maven.compiler.release=17). We intentionally do NOT pin a Gradle
 // toolchain: the Spigot 26.x API is compiled for a newer JDK, so the
 // build must run on JDK 21+ (CI uses Temurin 21) while still emitting
-// Java 17 class files via --release.
+// Java 17 class files via --release (below).
+//
+// targetCompatibility is 21 (not 17) on purpose: several provided APIs
+// (eco, EcoItems, ...) publish Gradle module metadata declaring
+// "compatible with JVM 21+", and Gradle's variant selection refuses
+// them for a Java 17 target. Maven ignored that metadata; Gradle
+// does not. The shipped bytecode is still Java 17 thanks to --release.
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -35,6 +41,8 @@ tasks.withType<JavaCompile>().configureEach {
 // ---------------------------------------------------------------------------
 val apiStubs = sourceSets.create("apiStubs") {
     java.srcDir("api-stubs/src/main/java")
+    java.sourceCompatibility = JavaVersion.VERSION_21
+    java.targetCompatibility = JavaVersion.VERSION_21
 }
 
 repositories {
