@@ -177,7 +177,14 @@ tasks.named("build") {
 // com/willfp/libreforge/Holder.
 tasks.register("probeEcoLibs") {
     doLast {
-        configurations.named("compileClasspath").get().resolve().forEach { f ->
+        println("PROBE START")
+        val resolved = try {
+            configurations.named("compileClasspath").get().resolve()
+        } catch (e: Exception) {
+            println("PROBE ERR-RESOLVE ${e.message}")
+            emptySet<File>()
+        }
+        resolved.forEach { f ->
             if (f.name.contains("libreforge") || f.name.contains("EcoItems") || f.name.startsWith("eco-")) {
                 println("PROBE FILE ${f.name} ${f.absolutePath}")
                 try {
