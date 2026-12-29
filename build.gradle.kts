@@ -39,6 +39,15 @@ configurations.configureEach {
     attributes {
         attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
     }
+    resolutionStrategy {
+        // Pin libreforge to the version EcoItems 5.59.2 was built
+        // against (the old system-scoped jar): newer libreforge
+        // releases moved/removed com.willfp.libreforge.Holder, which
+        // EcoItem implements, and Gradle would otherwise pick the
+        // newest transitive libreforge (via eco) and fail compilation
+        // with "cannot access Holder".
+        force("com.willfp:libreforge:4.73.0")
+    }
 }
 
 // ---------------------------------------------------------------------------
