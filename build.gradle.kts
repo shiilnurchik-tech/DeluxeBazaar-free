@@ -128,7 +128,7 @@ dependencies {
     // explicitly (this does not leak into the plugin's runtime/shadow jar).
     testImplementation("org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 
 tasks.withType<Test>().configureEach {
