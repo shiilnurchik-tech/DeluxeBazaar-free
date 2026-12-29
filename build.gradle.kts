@@ -39,10 +39,9 @@ tasks.withType<JavaCompile>().configureEach {
 // compileOnly: they are NOT packaged into the plugin jar, the real classes
 // are provided by the RoyaleEconomy plugin at runtime (softdepend).
 // ---------------------------------------------------------------------------
+// (Inherits the project's Java 21 source/target compatibility by convention.)
 val apiStubs = sourceSets.create("apiStubs") {
     java.srcDir("api-stubs/src/main/java")
-    java.sourceCompatibility = JavaVersion.VERSION_21
-    java.targetCompatibility = JavaVersion.VERSION_21
 }
 
 repositories {
