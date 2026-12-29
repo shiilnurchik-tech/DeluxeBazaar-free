@@ -89,6 +89,10 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.willfp:eco:2026.49")
     compileOnly("com.willfp:EcoItems:5.59.2")
+    // EcoItem implements libreforge's Holder, so javac needs libreforge
+    // on the compile classpath even though no DeluxeBazaar source
+    // imports it directly (this was the old system-scoped jar).
+    compileOnly("com.willfp:libreforge:4.73.0")
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.2")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7.1")
     compileOnly("net.Indyuce:MMOItems-API:6.10.1-SNAPSHOT")
