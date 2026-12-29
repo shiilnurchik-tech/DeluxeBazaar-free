@@ -62,6 +62,36 @@ jobs:
           fi
           true
 
+      # Fail the build if the shaded jar is wrong: plugin.yml and the
+      # main class must be present, the four bundled libraries must be
+      # relocated under me.sedattr.deluxebazaar.*, and neither the
+      # compile-only stubs nor unrelocated library packages may leak in.
+      - name: Verify shaded jar contents
+        shell: bash
+        run: |
+          JAR=$(echo build/libs/DeluxeBazaar-*.jar)
+          jar tf "$JAR" > jar-contents.txt
+          fail=0
+          {
+            echo "## Plugin jar: $JAR ($(du -h "$JAR" | cut -f1), $(wc -l < jar-contents.txt) entries)"
+            for p in "plugin.yml" "me/sedattr/deluxebazaar/DeluxeBazaar.class" "me/sedattr/deluxebazaar/nbtapi/" "me/sedattr/deluxebazaar/anvilgui/" "me/sedattr/deluxebazaar/signgui/" "me/sedattr/deluxebazaar/exp4j/"; do
+              if grep -q "^$p" jar-contents.txt; then
+                echo "- OK present: $p"
+              else
+                echo "- MISSING: $p"; fail=1
+              fi
+            done
+            for p in "me/qKing12/" "com/willfp/libreforge/" "de/tr7zw/" "net/wesjd/" "de/rapha149/" "net/objecthunter/"; do
+              if grep -q "^$p" jar-contents.txt; then
+                echo "- LEAKED (stub or unrelocated): $p"; fail=1
+              else
+                echo "- OK absent: $p"
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          unzip -p "$JAR" plugin.yml | head -n 6
+          exit $fail
+
       - name: Upload plugin jar as workflow artifact
         uses: actions/upload-artifact@v4
         with:
