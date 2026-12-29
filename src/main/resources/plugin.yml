@@ -20,6 +20,7 @@ softdepend:
   - Lands
   - EcoBits
   - ExecutableItems
+  - SCore
   - MMOItems
   - EcoItems
   - libreforge

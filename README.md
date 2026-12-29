@@ -45,6 +45,28 @@ covering category and item definitions, GUI layouts, messages, economy
 settings and integration toggles. Most behavior — item lists, prices,
 limits, GUI titles, sounds — is driven from these files.
 
+## Building
+
+Requires JDK 21+ (the build emits Java 17 bytecode):
+
+```bash
+./gradlew build
+```
+
+The shaded plugin jar is written to
+`build/libs/DeluxeBazaar-10.6.jar` (NBT-API, AnvilGUI, SignGUI and
+exp4j are bundled and relocated under `me.sedattr.deluxebazaar.*`).
+GitHub Actions (`.github/workflows/build.yml`) builds the same way on
+every push / pull request and attaches the jar as a workflow artifact;
+pushing a `v*` tag also publishes it on a GitHub Release.
+
+All soft-dependency APIs are resolved from public Maven repositories.
+The only exception is RoyaleEconomy, which publishes no Maven artifact:
+minimal compile-time stubs live in `api-stubs/` and are never packaged
+into the jar (the real classes come from the RoyaleEconomy plugin at
+runtime). Dropping jars into a local `libraries/` folder is no longer
+needed or read by the build.
+
 ## License
 
 See `LICENSE`.

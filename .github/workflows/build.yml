@@ -1,0 +1,53 @@
+name: Build plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# A newer push on the same branch/PR supersedes the running build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build DeluxeBazaar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only used by the release step on tag pushes
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build plugin (Gradle + Shadow)
+        shell: bash
+        run: ./gradlew build --stacktrace --no-daemon
+
+      - name: Upload plugin jar as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeluxeBazaar
+          path: build/libs/DeluxeBazaar-*.jar
+          if-no-files-found: error
+
+      - name: Attach jar to GitHub Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/DeluxeBazaar-*.jar
+          generate_release_notes: true
