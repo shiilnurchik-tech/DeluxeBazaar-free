@@ -1,4 +1,5 @@
 import org.gradle.api.attributes.java.TargetJvmVersion
+import java.util.jar.JarFile
 import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
@@ -188,7 +189,7 @@ tasks.register("probeEcoLibs") {
             if (f.name.contains("libreforge") || f.name.contains("EcoItems") || f.name.startsWith("eco-")) {
                 println("PROBE FILE ${f.name} ${f.absolutePath}")
                 try {
-                    java.util.jar.JarFile(f).use { jar ->
+                    JarFile(f).use { jar ->
                         val names = jar.entries().toList().map { it.name }
                         val holders = names.filter { it.contains("Holder") || it.contains("EcoItem") }
                         println("PROBE ENTRIES total=${names.size} matches=$holders")
