@@ -85,7 +85,7 @@ dependencies {
 
     // Bundled into the plugin jar via shadowJar (relocated below),
     // mirrors the compile-scope dependencies of the old pom.xml.
-    implementation("de.rapha149:signgui:2.5.4")
+    implementation("de.rapha149.signgui:signgui:2.5.4")
     implementation("net.wesjd:anvilgui:1.10.13-SNAPSHOT")
     implementation("de.tr7zw:item-nbt-api:2.16.1")
     implementation("net.objecthunter:exp4j:0.4.8")
